@@ -18,3 +18,7 @@ traefik_external_services:
     subdomain: hl-hv01
     url: "https://10.0.10.10:8006"   # Proxmox host IP
     insecure: true
+  
+  - name: uptime-kuma
+    subdomain: status
+    url: "http://10.0.20.10:3001"   # monitoring box IP

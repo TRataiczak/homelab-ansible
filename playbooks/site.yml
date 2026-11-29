@@ -4,16 +4,18 @@
   roles:
     - role: common
 
-- name: Docker install
-  hosts: services:monitoring
-  become: true
-  roles:
-    - docker
-
 - name: Services servers
   hosts: services
   become: true
   roles:
+    - docker
     - traefik
     - portainer
     - actual
+
+- name: Monitoring servers
+  hosts: monitoring
+  become: true
+  roles:
+    - docker
+    - uptime_kuma

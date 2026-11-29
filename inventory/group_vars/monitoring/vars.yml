@@ -1,6 +1,5 @@
 common_firewall_ports:
-  - "80"
-  - "443"
+  - "3001"
 
 docker_users:
   - tj
