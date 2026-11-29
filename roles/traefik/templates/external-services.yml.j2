@@ -1,0 +1,25 @@
+http:
+  routers:
+{% for svc in traefik_external_services %}
+    {{ svc.name }}:
+      rule: "Host(`{{ svc.subdomain }}.{{ homelab_domain }}`)"
+      entryPoints:
+        - websecure
+      service: {{ svc.name }}
+{% endfor %}
+
+  services:
+{% for svc in traefik_external_services %}
+    {{ svc.name }}:
+      loadBalancer:
+        servers:
+          - url: "{{ svc.url }}"
+{% if svc.insecure | default(false) %}
+        serversTransport: insecure-skip-verify
+{% endif %}
+{% endfor %}
+
+  serversTransports:
+    # For backends with self-signed certs (Proxmox)
+    insecure-skip-verify:
+      insecureSkipVerify: true

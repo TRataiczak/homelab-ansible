@@ -1,0 +1,16 @@
+http:
+  middlewares:
+    security-headers:
+      headers:
+        stsSeconds: 31536000
+        contentTypeNosniff: true
+        browserXssFilter: true
+        customFrameOptionsValue: SAMEORIGIN   # keeps the Proxmox console working
+        referrerPolicy: strict-origin-when-cross-origin
+
+    lan-only:
+      ipAllowList:
+        sourceRange:
+{% for range in traefik_lan_ranges %}
+          - "{{ range }}"
+{% endfor %}

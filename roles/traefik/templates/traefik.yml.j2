@@ -1,0 +1,52 @@
+api:
+  dashboard: true
+
+providers:
+  # Containers on this host that opt in with labels
+  docker:
+    exposedByDefault: false
+    network: proxy
+  # Proxmox, other hosts, and shared middlewares
+  file:
+    directory: /etc/traefik/dynamic
+    watch: true
+
+entryPoints:
+  # HTTP on 80, redirected to HTTPS on 443
+  web:
+    address: ":80"
+    http:
+      redirections:
+        entryPoint:
+          to: websecure
+          scheme: https
+  websecure:
+    address: ":443"
+    transport:
+      respondingTimeouts:
+        # v3 defaults to 60s, which can cut off ISO uploads and VM consoles
+        readTimeout: 0
+    http:
+      # Applied to every router on this entrypoint
+      middlewares:
+        - security-headers@file
+        - lan-only@file
+      # One wildcard certificate for everything
+      tls:
+        certResolver: cloudflare
+        domains:
+          - main: "{{ homelab_domain }}"
+            sans:
+              - "*.{{ homelab_domain }}"
+
+# Let's Encrypt via Cloudflare DNS
+certificatesResolvers:
+  cloudflare:
+    acme:
+      email: "{{ acme_email }}"
+      storage: /letsencrypt/acme.json
+      dnsChallenge:
+        provider: cloudflare
+        resolvers:
+          - "1.1.1.1:53"
+          - "1.0.0.1:53"

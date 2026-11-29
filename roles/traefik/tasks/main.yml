@@ -8,6 +8,7 @@
   loop:
     - "{{ traefik_dir }}"
     - "{{ traefik_dir }}/letsencrypt"
+    - "{{ traefik_dir }}/dynamic"
 
 - name: Write Traefik secrets file
   ansible.builtin.template:
@@ -17,6 +18,32 @@
     group: root
     mode: "0600"
   no_log: true
+
+- name: Write Traefik static config
+  ansible.builtin.template:
+    src: traefik.yml.j2
+    dest: "{{ traefik_dir }}/traefik.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  notify: Recreate Traefik
+
+- name: Write Traefik middlewares config
+  ansible.builtin.template:
+    src: middlewares.yml.j2
+    dest: "{{ traefik_dir }}/dynamic/middlewares.yml"
+    owner: root
+    group: root
+    mode: "0640"
+
+- name: Write Traefik external services config
+  ansible.builtin.template:
+    src: external-services.yml.j2
+    dest: "{{ traefik_dir }}/dynamic/external-services.yml"
+    owner: root
+    group: root
+    mode: "0640"
+  when: traefik_external_services | length > 0
 
 - name: Write Traefik compose file
   ansible.builtin.template:
